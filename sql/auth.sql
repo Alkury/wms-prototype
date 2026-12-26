@@ -1,0 +1,8 @@
+CREATE TABLE users (
+  id UUID PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  full_name TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('ADMIN', 'WAREHOUSE_MANAGER', 'PICKER')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

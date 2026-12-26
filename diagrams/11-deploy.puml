@@ -1,0 +1,34 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam monochrome true
+node "<<device>> Рабочее место сотрудника" {
+  node "<<execution environment>> Браузер" {
+    component "Веб-клиент (React SPA)" as spa
+  }
+}
+node "<<device>> Рабочая станция разработчика (macOS)" {
+  file "Jenkinsfile (непрерывная интеграция):\nзависимости, проверка типов,\nмодульный тест, сборка образов.\nСервер Jenkins не развёрнут,\nстадии выполнены вручную" as ci
+  node "<<execution environment>> Docker Engine, сеть Docker Compose" as docker {
+    node "<<container>> web\nnginx: статика и прокси /graphql" as web
+    node "<<container>> gateway\nGraphQL-шлюз (Node.js)" as gw
+    node "<<container>> auth\nСлужба доступа (Node.js)" as au
+    node "<<container>> fulfillment\nСлужба исполнения (Node.js)" as ff
+    node "<<container>> warehouse\nСлужба склада (Node.js)" as wh
+    node "<<container>> postgres (PostgreSQL 17, том pgdata)" {
+      database "wms_auth" as da
+      database "wms_fulfillment" as df
+      database "wms_warehouse" as dw
+    }
+  }
+}
+spa --> web : HTTP, порт 8080
+web --> gw : HTTP (GraphQL), порт 4000
+gw --> au : HTTP/JSON, порт 3001
+gw --> ff : HTTP/JSON, порт 3003
+gw --> wh : HTTP/JSON, порт 3002
+ff --> wh : HTTP/JSON, порт 3002
+au --> da : TCP 5432
+ff --> df : TCP 5432
+wh --> dw : TCP 5432
+ci ..> docker : сборка образов
+@enduml

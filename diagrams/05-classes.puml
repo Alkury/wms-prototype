@@ -1,0 +1,58 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam monochrome true
+class User {
+  id
+  email
+  role
+}
+class Product {
+  sku
+  name
+  unit
+}
+class Location {
+  code
+  zone
+}
+class StockBalance {
+  onHand
+  reserved
+}
+class Movement {
+  type
+  qty
+}
+class Receipt {
+  supplier
+}
+class Reservation {
+  orderId
+  status
+}
+class Order {
+  number
+  status
+}
+class OrderLine {
+  sku
+  qty
+}
+class PickLine {
+  locationCode
+  qty
+}
+class ShipmentEvent {
+  status
+  createdAt
+}
+Product "1" -- "0..*" StockBalance
+Location "1" -- "0..*" StockBalance
+Product "1" -- "0..*" Movement
+Receipt "1" -- "1..*" Movement
+Reservation "1" -- "1..*" Movement
+Order "1" -- "1..*" OrderLine
+Order "1" -- "0..*" PickLine
+Order "1" -- "1..*" ShipmentEvent
+Reservation .. Order : orderId
+@enduml

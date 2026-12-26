@@ -1,0 +1,30 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam monochrome true
+actor "Менеджер" as user
+participant "Веб-клиент" as web
+participant "Шлюз" as gw
+participant "Служба исполнения" as ff
+participant "Служба склада" as wh
+database "База склада" as db
+user -> web : создать заказ
+web -> gw : мутация заказа
+gw -> gw : проверка токена
+gw -> ff : создать заказ
+ff -> ff : проверка роли
+ff -> wh : зарезервировать
+wh -> db : блокировка строк остатка
+alt остатка хватает
+  db --> wh : строки заблокированы
+  wh -> db : увеличить резерв
+  wh --> ff : распределение по ячейкам
+  ff --> gw : статус «зарезервирован»
+  gw --> web : заказ
+  web --> user : заказ и ячейки
+else остатка не хватает
+  wh --> ff : отказ
+  ff --> gw : ошибка, заказ снят
+  gw --> web : ошибка
+  web --> user : сообщение об отказе
+end
+@enduml

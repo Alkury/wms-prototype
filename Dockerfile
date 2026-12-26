@@ -1,0 +1,9 @@
+FROM node:22-alpine
+WORKDIR /app
+COPY package.json package-lock.json* ./
+RUN npm install
+COPY tsconfig.json ./
+COPY services ./services
+ENV NODE_ENV=production
+EXPOSE 3001
+CMD ["npx", "tsx", "services/gateway/index.ts"]

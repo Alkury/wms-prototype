@@ -1,0 +1,40 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam monochrome true
+package "Веб-клиент" {
+  [Экраны] as views
+  [Клиент API] as api
+}
+package "Шлюз" {
+  [Схема контракта] as schema
+  [Проверка токена] as guard
+  [Маршрутизация вызовов] as route
+}
+package "Служба доступа" {
+  [Вход и роли] as auth
+}
+package "Служба склада" {
+  [Справочник товаров] as catalog
+  [Приёмка] as receipt
+  [Остаток и резерв] as stock
+}
+package "Служба исполнения" {
+  [Заказ] as order
+  [Сборка] as pick
+  [Статусы отгрузки] as ship
+}
+views --> api
+api --> schema
+schema --> guard
+guard --> route
+route --> auth
+route --> catalog
+route --> receipt
+route --> stock
+route --> order
+route --> pick
+route --> ship
+order --> stock : резерв
+pick --> stock : проведение
+ship ..> order : смена статуса
+@enduml

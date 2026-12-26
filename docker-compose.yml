@@ -1,0 +1,78 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: wms
+      POSTGRES_PASSWORD: wms
+      POSTGRES_DB: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql:/schema:ro
+      - ./sql/init-databases.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wms"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  auth:
+    build: .
+    command: ["npx", "tsx", "services/auth/index.ts"]
+    environment:
+      PORT: 3001
+      JWT_SECRET: dev-secret-change-me
+      DATABASE_URL: postgres://wms:wms@postgres:5432/wms_auth
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  warehouse:
+    build: .
+    command: ["npx", "tsx", "services/warehouse/index.ts"]
+    environment:
+      PORT: 3002
+      JWT_SECRET: dev-secret-change-me
+      DATABASE_URL: postgres://wms:wms@postgres:5432/wms_warehouse
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  fulfillment:
+    build: .
+    command: ["npx", "tsx", "services/fulfillment/index.ts"]
+    environment:
+      PORT: 3003
+      JWT_SECRET: dev-secret-change-me
+      DATABASE_URL: postgres://wms:wms@postgres:5432/wms_fulfillment
+      WAREHOUSE_URL: http://warehouse:3002
+    depends_on:
+      postgres:
+        condition: service_healthy
+      warehouse:
+        condition: service_started
+
+  gateway:
+    build: .
+    command: ["npx", "tsx", "services/gateway/index.ts"]
+    environment:
+      PORT: 4000
+      JWT_SECRET: dev-secret-change-me
+      AUTH_URL: http://auth:3001
+      WAREHOUSE_URL: http://warehouse:3002
+      FULFILLMENT_URL: http://fulfillment:3003
+    ports:
+      - "4000:4000"
+    depends_on:
+      - auth
+      - warehouse
+      - fulfillment
+
+  web:
+    build: ./web
+    ports:
+      - "8080:80"
+    depends_on:
+      - gateway
+
+volumes:
+  pgdata:

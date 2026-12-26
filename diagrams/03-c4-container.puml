@@ -1,0 +1,24 @@
+@startuml
+skinparam defaultFontName Arial
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+Person(user, "Сотрудник склада", "Менеджер или комплектовщик")
+System_Boundary(sys, "Система склада и отгрузки") {
+  Container(web, "Веб-клиент", "SPA", "Экраны остатков, приёмки и заказов")
+  Container(gw, "Шлюз API", "GraphQL", "Единая точка входа, проверка токена")
+  Container(auth, "Служба доступа", "Сервис", "Учётные записи и роли")
+  Container(wh, "Служба склада", "Сервис", "Товары, ячейки, остаток, резерв")
+  Container(ff, "Служба исполнения", "Сервис", "Заказ, сборка, статус отгрузки")
+  ContainerDb(authdb, "База доступа", "Реляционная СУБД", "Пользователи")
+  ContainerDb(whdb, "База склада", "Реляционная СУБД", "Остатки и движения")
+  ContainerDb(ffdb, "База исполнения", "Реляционная СУБД", "Заказы и события")
+}
+Rel(user, web, "HTTPS")
+Rel(web, gw, "GraphQL")
+Rel(gw, auth, "Проверка входа")
+Rel(gw, wh, "Товары, остатки, приёмка")
+Rel(gw, ff, "Заказы и статусы")
+Rel(ff, wh, "Резерв, проведение, снятие")
+Rel(auth, authdb, "Чтение и запись")
+Rel(wh, whdb, "Транзакции остатка")
+Rel(ff, ffdb, "Заказы")
+@enduml

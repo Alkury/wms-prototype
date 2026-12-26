@@ -1,0 +1,103 @@
+type User {
+  id: ID!
+  email: String!
+  fullName: String!
+  role: String!
+}
+
+type AuthPayload {
+  token: String!
+  user: User!
+}
+
+type Product {
+  id: ID!
+  sku: String!
+  name: String!
+  unit: String!
+}
+
+type Location {
+  id: ID!
+  code: String!
+  zone: String!
+  warehouseCode: String!
+}
+
+type StockRow {
+  sku: String!
+  productName: String!
+  locationCode: String!
+  zone: String!
+  onHand: Int!
+  reserved: Int!
+  available: Int!
+}
+
+type Movement {
+  id: ID!
+  type: String!
+  sku: String!
+  locationCode: String!
+  qty: Int!
+  createdAt: String!
+}
+
+type OrderLine {
+  sku: String!
+  qty: Int!
+}
+
+type PickLine {
+  sku: String!
+  locationCode: String!
+  qty: Int!
+}
+
+type ShipmentEvent {
+  status: String!
+  createdAt: String!
+}
+
+type Order {
+  id: ID!
+  number: String!
+  status: String!
+  lines: [OrderLine!]!
+  pickLines: [PickLine!]!
+  events: [ShipmentEvent!]!
+}
+
+type PostedReceipt {
+  id: ID!
+}
+
+input ReceiptLineInput {
+  sku: String!
+  locationCode: String!
+  qty: Int!
+}
+
+input OrderLineInput {
+  sku: String!
+  qty: Int!
+}
+
+type Query {
+  me: User!
+  products: [Product!]!
+  locations: [Location!]!
+  stock: [StockRow!]!
+  movements: [Movement!]!
+  orders: [Order!]!
+}
+
+type Mutation {
+  login(email: String!, password: String!): AuthPayload!
+  createProduct(sku: String!, name: String!, unit: String): Product!
+  postReceipt(supplier: String!, lines: [ReceiptLineInput!]!): PostedReceipt!
+  createOrder(lines: [OrderLineInput!]!): Order!
+  confirmPick(orderId: ID!): Order!
+  advanceShipment(orderId: ID!): Order!
+  cancelOrder(orderId: ID!): Order!
+}

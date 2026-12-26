@@ -1,0 +1,23 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam monochrome true
+actor "Комплектовщик" as user
+participant "Веб-клиент" as web
+participant "Шлюз" as gw
+participant "Служба исполнения" as ff
+participant "Служба склада" as wh
+database "База склада" as db
+user -> web : подтвердить сборку
+web -> gw : мутация подтверждения
+gw -> gw : проверка токена
+gw -> ff : подтвердить сборку
+ff -> ff : проверка роли
+ff -> wh : провести резерв
+wh -> db : уменьшить наличие и резерв
+db --> wh : ограничение выполнено
+wh --> ff : проведено
+ff -> ff : статус «собран»
+ff --> gw : заказ
+gw --> web : заказ
+web --> user : статус «собран»
+@enduml

@@ -1,0 +1,25 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam monochrome true
+actor "Менеджер" as user
+participant "Веб-клиент" as web
+participant "Шлюз" as gw
+participant "Служба исполнения" as ff
+database "База исполнения" as db
+user -> web : следующий статус доставки
+web -> gw : мутация статуса
+gw -> gw : проверка токена
+gw -> ff : сдвинуть статус
+ff -> ff : проверка роли
+alt заказ собран, передан или в пути
+  ff -> db : записать следующий статус и событие
+  db --> ff : сохранено
+  ff --> gw : новый статус
+  gw --> web : новый статус
+  web --> user : обновлённый заказ
+else сборка не подтверждена или заказ завершён
+  ff --> gw : отказ (код 409)
+  gw --> web : ошибка
+  web --> user : сообщение об отказе
+end
+@enduml

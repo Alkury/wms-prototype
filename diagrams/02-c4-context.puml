@@ -1,0 +1,12 @@
+@startuml
+skinparam defaultFontName Arial
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+LAYOUT_LEFT_RIGHT()
+Person(manager, "Менеджер склада", "Принимает товар, создаёт заказ, двигает статус отгрузки")
+Person(picker, "Комплектовщик", "Подтверждает сборку по ячейкам")
+System(wms, "Система склада и отгрузки", "Резервирует остаток и ведёт статус передачи в доставку")
+System_Ext(carrier, "Служба доставки", "Внешний контур. В прототипе хранится только статус, без обмена")
+Rel(manager, wms, "Приёмка, заказ, статусы")
+Rel(picker, wms, "Подтверждение сборки")
+Rel(wms, carrier, "Не интегрируется. Статус вносится вручную")
+@enduml

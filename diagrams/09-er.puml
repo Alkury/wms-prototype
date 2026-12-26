@@ -1,0 +1,116 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam monochrome true
+entity users {
+  * id : идентификатор
+  --
+  * email : строка
+  * password_hash : строка
+  * full_name : строка
+  * role : строка
+}
+entity products {
+  * id : идентификатор
+  --
+  * sku : строка
+  * name : строка
+  * unit : строка
+}
+entity warehouses {
+  * id : идентификатор
+  --
+  * code : строка
+  * name : строка
+}
+entity locations {
+  * id : идентификатор
+  --
+  * warehouse_id : идентификатор
+  * code : строка
+  * zone : строка
+}
+entity stock_balances {
+  * product_id : идентификатор
+  * location_id : идентификатор
+  --
+  * on_hand : целое
+  * reserved : целое
+}
+entity movements {
+  * id : идентификатор
+  --
+  * type : строка
+  * product_id : идентификатор
+  * location_id : идентификатор
+  * qty : целое
+  ref_id : строка
+}
+entity receipts {
+  * id : идентификатор
+  --
+  * warehouse_id : идентификатор
+  * supplier : строка
+}
+entity receipt_lines {
+  * id : идентификатор
+  --
+  * receipt_id : идентификатор
+  * product_id : идентификатор
+  * location_id : идентификатор
+  * qty : целое
+}
+entity reservations {
+  * id : идентификатор
+  --
+  * order_id : строка
+  * status : строка
+}
+entity reservation_lines {
+  * id : идентификатор
+  --
+  * reservation_id : идентификатор
+  * product_id : идентификатор
+  * location_id : идентификатор
+  * qty : целое
+}
+entity orders {
+  * id : идентификатор
+  --
+  * number : строка
+  * status : строка
+}
+entity order_lines {
+  * id : идентификатор
+  --
+  * order_id : идентификатор
+  * sku : строка
+  * qty : целое
+}
+entity pick_lines {
+  * id : идентификатор
+  --
+  * order_id : идентификатор
+  * sku : строка
+  * location_code : строка
+  * qty : целое
+}
+entity shipment_events {
+  * id : идентификатор
+  --
+  * order_id : идентификатор
+  * status : строка
+  * created_at : момент времени
+}
+warehouses ||--o{ locations
+products ||--o{ stock_balances
+locations ||--o{ stock_balances
+products ||--o{ movements
+locations ||--o{ movements
+receipts ||--|{ receipt_lines
+products ||--o{ receipt_lines
+locations ||--o{ receipt_lines
+reservations ||--|{ reservation_lines
+orders ||--|{ order_lines
+orders ||--o{ pick_lines
+orders ||--|{ shipment_events
+@enduml

@@ -1,0 +1,16 @@
+@startuml
+skinparam defaultFontName Arial
+skinparam monochrome true
+left to right direction
+actor "Менеджер склада" as manager
+actor "Комплектовщик" as picker
+actor "Поставщик\n(внешний)" as supplier
+rectangle "Система управления\nскладом и отгрузкой" as sys
+actor "Служба доставки\n(внешний статус)" as carrier
+manager --> sys : приёмка, заказ,\nстатус отгрузки
+picker --> sys : подтверждение сборки
+sys --> manager : остатки, движения,\nсостояние заказов, отказы
+sys --> picker : задание на сборку:\nтовар, ячейка, количество
+supplier --> manager : поставка, накладная
+sys --> carrier : факт передачи\n(учётный статус)
+@enduml
